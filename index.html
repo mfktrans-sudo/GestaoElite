@@ -20395,7 +20395,8 @@ ${totalRefrig > 0 ? `<table><tbody><tr><td>🥤 Refrigerante Coca Cola 2 LT</td>
     /* Margens generosas para garantir que nada seja cortado */
     @page {
       size: A4 portrait;
-      margin: 12mm 10mm 12mm 10mm;
+      /* margem inferior 0 => o navegador não imprime o rodapé (endereço do site) */
+      margin: 12mm 10mm 0 10mm;
     }
 
     html {
