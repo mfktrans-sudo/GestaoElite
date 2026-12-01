@@ -20341,11 +20341,11 @@ ${totalRefrig > 0 ? `<table><tbody><tr><td>🥤 Refrigerante Coca Cola 2 LT</td>
   /* ── ASSINATURAS ── */
   .sigs-wrap {
     background: #fff;
-    border-top: 2px solid #000;
+    border-top: 0;          /* a linha já vem da borda inferior do Plano de Melhoria */
     width: 100%;
     box-sizing: border-box;
     padding: 0;
-    margin-top: 14px;
+    margin-top: 0;
   }
   .sigs-table {
     width: 100%;
@@ -20371,11 +20371,11 @@ ${totalRefrig > 0 ? `<table><tbody><tr><td>🥤 Refrigerante Coca Cola 2 LT</td>
     margin-bottom: 3px;
   }
   .sigs-date-value {
-    font-size: 11px;
+    font-size: 10px;
     color: #222;
     display: block;
     text-align: center;
-    letter-spacing: 2px;
+    letter-spacing: 0;
     white-space: nowrap;
   }
   .sig-space { height: 38px; display: block; }
@@ -20575,12 +20575,11 @@ ${totalRefrig > 0 ? `<table><tbody><tr><td>🥤 Refrigerante Coca Cola 2 LT</td>
                 const html = gerarHTMLFeedback(fb);
                 const nomeArq = `feedback_${fb.colaboradorNome.replace(/\s+/g,'_')}_${(fb.dataFeedback||'').replace(/-/g,'')}`;
 
-                // Renderiza o HTML em iframe oculto para capturar como PNG
-                // 190mm a 96dpi ≈ 718px + 32px padding do body = 750px
+                // Renderiza o HTML em iframe oculto para capturar como PNG.
+                // Altura folgada: o conteúdo (textos longos) nunca é cortado.
                 const iframeW = 780;
-                const iframeH = 1180;
                 const iframe = document.createElement('iframe');
-                iframe.style.cssText = `position:fixed;left:-9999px;top:0;width:${iframeW}px;height:${iframeH}px;border:none;visibility:hidden;`;
+                iframe.style.cssText = `position:fixed;left:-9999px;top:0;width:${iframeW}px;height:6000px;border:none;visibility:hidden;`;
                 document.body.appendChild(iframe);
                 iframe.contentDocument.open();
                 iframe.contentDocument.write(html);
@@ -20593,24 +20592,51 @@ ${totalRefrig > 0 ? `<table><tbody><tr><td>🥤 Refrigerante Coca Cola 2 LT</td>
                 });
 
                 try {
-                    const pageEl = iframe.contentDocument.querySelector('.page');
+                    const doc = iframe.contentDocument;
+                    const pageEl = doc.querySelector('.page');
                     if (!pageEl) throw new Error('elemento .page não encontrado');
 
-                    // Adiciona wrapper com padding para que as bordas do .page não sejam cortadas
-                    const wrapper = iframe.contentDocument.createElement('div');
-                    wrapper.style.cssText = 'background:#f0f0f0;padding:10px;display:inline-block;box-sizing:border-box;';
-                    pageEl.parentNode.insertBefore(wrapper, pageEl);
-                    wrapper.appendChild(pageEl);
+                    // Sem moldura/fundo cinza ao redor: captura somente a folha, em fundo branco
+                    doc.documentElement.style.background = '#fff';
+                    doc.body.style.background = '#fff';
+                    doc.body.style.padding = '0';
+                    doc.body.style.margin = '0';
+                    doc.body.style.display = 'block';
+                    pageEl.style.margin = '0';
+                    pageEl.style.minHeight = '0';
 
-                    const canvas = await html2canvas(wrapper, {
-                        scale: 2,
+                    const pw = Math.ceil(pageEl.getBoundingClientRect().width);
+                    // Folha com no mínimo a proporção A4 (altura mínima da área útil)
+                    const mg0 = Math.round(pw * 0.05);
+                    const minH = Math.round((pw + 2 * mg0) * 1.4142) - 2 * mg0;
+                    pageEl.style.minHeight = minH + 'px';
+                    const ph = Math.ceil(pageEl.getBoundingClientRect().height);
+
+                    const shot = await html2canvas(pageEl, {
+                        scale: 3,
                         backgroundColor: '#ffffff',
                         useCORS: true,
                         allowTaint: true,
                         logging: false,
+                        width: pw,
+                        height: ph,
                         windowWidth: iframeW,
-                        windowHeight: iframeH,
+                        windowHeight: ph + 40,
                     });
+
+                    // Monta a imagem final em proporção A4 com margem branca uniforme.
+                    // Se o texto for longo, a folha inteira é reduzida para caber — nada é cortado.
+                    const m = Math.round(shot.width * 0.05);
+                    let W = shot.width + 2 * m;
+                    let H = Math.round(W * 1.4142);
+                    if (shot.height + 2 * m > H) { H = shot.height + 2 * m; W = Math.round(H / 1.4142); }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = W; canvas.height = H;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, W, H);
+                    ctx.drawImage(shot, Math.round((W - shot.width) / 2), m);
+
                     canvas.toBlob((blob) => {
                         const url = URL.createObjectURL(blob);
                         const a = document.createElement('a');
