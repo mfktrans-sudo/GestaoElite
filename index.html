@@ -8555,6 +8555,9 @@
                     {subAba === 'simulacao_5x2' && (() => {
                         const cor = (t) => t === '1' ? '#3b82f6' : '#8b5cf6';
                         const nomeTurma = (t) => (t === '1' ? turmas.turma1.nome : turmas.turma2.nome);
+                        // Responsável de cada turma (aparece no calendário e na imagem; edite aqui se mudar)
+                        const RESPONSAVEL_TURMA = { '1': 'Ronni', '2': 'Emerson' };
+                        const respTurma = (t) => RESPONSAVEL_TURMA[t] || 'Tarde';
                         const outra = (t) => t === '1' ? '2' : '1';
                         const idsTurma = (t) => ((t === '1' ? turmas.turma1.colaboradoresIds : turmas.turma2.colaboradoresIds) || [])
                             .filter(id => colaboradores.some(c => String(c.id) === String(id)));
@@ -8681,7 +8684,7 @@
                             const NAVY = '#0b2a6b', NAVY2 = '#0a2150';
                             const nomeMesCurto = new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long' });
                             const MesAno = nomeMesCurto.charAt(0).toUpperCase() + nomeMesCurto.slice(1) + '/' + ano;
-                            const lbl = (t) => nomeTurma(t) + ' (Tarde)';
+                            const lbl = (t) => nomeTurma(t) + ' (' + respTurma(t) + ')';
                             const cv = document.createElement('canvas');
                             cv.width = Math.round(W * S); cv.height = Math.round(H * S);
                             const ctx = cv.getContext('2d');
@@ -8753,7 +8756,9 @@
                                     ctx.fillStyle = grad(px, 24, px, 100, c0, c1); rr(px, 24, 175, 76, 16); ctx.fill();
                                     lua(px + 38, 62, 21, '#ffffff');
                                     txt(nomeTurma(t), px + 74, 56, `800 24px ${FF}`, '#fff');
-                                    txt('(Tarde)', px + 74, 84, `400 22px ${FF}`, '#e3ebff');
+                                    const rotResp = '(' + respTurma(t) + ')';
+                                    const szResp = fit(rotResp, (z) => `400 ${z}px ${FF}`, 92, 22);
+                                    txt(rotResp, px + 74, 84, `400 ${szResp}px ${FF}`, '#e3ebff');
                                 });
                                 ctx.fillStyle = 'rgba(236,241,251,0.97)'; rr(1310, 20, 400, 86, 18); ctx.fill();
                                 iconeInfo(1350, 63, 22);
@@ -8808,7 +8813,7 @@
                                     ctx.fillStyle = 'rgba(224,231,247,0.9)'; rr(fx, yFoot, fw[idx + 1], FOOT_H, 14); ctx.fill();
                                     lua(fx + 40, yFoot + FOOT_H / 2, 22, corT);
                                     txt(nomeTurma(t), fx + 80, yFoot + 33, `800 26px ${FF}`, corT);
-                                    txt('Tarde', fx + 80, yFoot + 58, `400 24px ${FF}`, '#3a4a6b');
+                                    txt(respTurma(t), fx + 80, yFoot + 58, `400 24px ${FF}`, '#3a4a6b');
                                     ctx.fillStyle = '#3a4a6b'; ctx.fillRect(fx + 205, yFoot + 12, 2, FOOT_H - 24);
                                     txt('Dias de trabalho em ' + nomeCor, fx + 222, yFoot + 32, `400 17px ${FF}`, '#3a4a6b');
                                     txt('e folga em cinza.', fx + 222, yFoot + 56, `400 17px ${FF}`, '#3a4a6b');
@@ -9006,7 +9011,7 @@
                                 if (simFiltro !== 'todas' && simFiltro !== t) return null;
                                 const trab = st === 'T';
                                 const txt = simFiltro === 'todas'
-                                    ? (trab ? `✅ ${nomeTurma(t)} trabalha` : `🏖️ ${nomeTurma(t)} folga`)
+                                    ? (trab ? `✅ ${nomeTurma(t)} (${respTurma(t)}) trabalha` : `🏖️ ${nomeTurma(t)} (${respTurma(t)}) folga`)
                                     : (trab ? '✅ TRABALHA' : '🏖️ FOLGA');
                                 const bg = simFiltro === 'todas' ? (trab ? cor(t) : '#f1f5f9') : (trab ? '#10b981' : '#f59e0b');
                                 const fg = simFiltro === 'todas' ? (trab ? 'white' : '#64748b') : 'white';
