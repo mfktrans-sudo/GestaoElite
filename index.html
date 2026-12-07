@@ -8617,13 +8617,19 @@
                             const DIA = 86400000;
                             const U = (x) => Date.UTC(+x.slice(0, 4), +x.slice(5, 7) - 1, +x.slice(8, 10));
                             const Sd = (ms) => new Date(ms).toISOString().slice(0, 10);
-                            const primeiro = dias[0];
-                            // trecho contínuo a partir do primeiro dia definido
-                            const bloco = [primeiro];
-                            while (true) {
-                                const prox = Sd(U(bloco[bloco.length - 1]) + DIA);
-                                if (ok(prox)) bloco.push(prox); else break;
+                            // trecho contínuo (sem dia em branco): usa o MAIOR trecho definido — um dia solto antes (ex.: domingos/sextas
+                            // trazidos por "Carregar escala atual") não pode virar o padrão; em empate, vale o mais antigo.
+                            let bloco = [];
+                            for (let k = 0; k < dias.length; k++) {
+                                const cand = [dias[k]];
+                                while (true) {
+                                    const prox = Sd(U(cand[cand.length - 1]) + DIA);
+                                    if (ok(prox)) cand.push(prox); else break;
+                                }
+                                if (cand.length > bloco.length) bloco = cand;
+                                k += cand.length - 1;
                             }
+                            const primeiro = bloco[0];
                             const ultimo = bloco[bloco.length - 1];
                             const chave = (d) => (atrib[d]['1'] || '-') + (atrib[d]['2'] || '-');
                             const comprimento = bloco.length;
@@ -8829,6 +8835,48 @@
                             foto.src = FOTO;
                         };
                         // MARCADOR_IMG_FIM
+                        // ── Excel com toda a escala definida, do primeiro dia definido até 31/12 ──
+                        const baixarExcelEscala = () => {
+                            const dias = Object.keys(simAtrib).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && simAtrib[d] && (simAtrib[d]['1'] || simAtrib[d]['2'])).sort();
+                            if (!dias.length) { alert('Não há escala definida na simulação para baixar.'); return; }
+                            if (typeof XLSX === 'undefined') { alert('Biblioteca de Excel não carregada. Verifique a conexão e tente novamente.'); return; }
+                            const DIA = 86400000;
+                            const U = (x) => Date.UTC(+x.slice(0, 4), +x.slice(5, 7) - 1, +x.slice(8, 10));
+                            const Sd = (ms) => new Date(ms).toISOString().slice(0, 10);
+                            const dowLong = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+                            const mesesNome = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+                            const rot = (v) => v === 'T' ? 'Trabalha' : v === 'F' ? 'Folga' : 'Não definido';
+                            const ini = dias[0], fimAno = dias[dias.length - 1].slice(0, 4) + '-12-31';
+                            const linhas = [['Data','Dia da semana','Mês', nomeTurma('1'), nomeTurma('2')]];
+                            const resumo = {}; let semDef = 0;
+                            for (let t = U(ini); t <= U(fimAno); t += DIA) {
+                                const ds = Sd(t), dt = new Date(t), at = simAtrib[ds] || {};
+                                const mk = ds.slice(0, 7);
+                                const r = resumo[mk] = resumo[mk] || { '1': { T: 0, F: 0, N: 0 }, '2': { T: 0, F: 0, N: 0 } };
+                                ['1','2'].forEach(k => { const v = at[k] === 'T' || at[k] === 'F' ? at[k] : 'N'; r[k][v]++; });
+                                if (!at['1'] && !at['2']) semDef++;
+                                linhas.push([ds.split('-').reverse().join('/'), dowLong[dt.getUTCDay()], mesesNome[dt.getUTCMonth()] + '/' + ds.slice(0, 4), rot(at['1']), rot(at['2'])]);
+                            }
+                            const linhasRes = [['Mês', nomeTurma('1') + ' — dias de trabalho', nomeTurma('1') + ' — dias de folga', nomeTurma('1') + ' — não definidos', nomeTurma('2') + ' — dias de trabalho', nomeTurma('2') + ' — dias de folga', nomeTurma('2') + ' — não definidos']];
+                            const tot = { '1': { T: 0, F: 0, N: 0 }, '2': { T: 0, F: 0, N: 0 } };
+                            Object.keys(resumo).sort().forEach(mk => {
+                                const r = resumo[mk];
+                                ['1','2'].forEach(k => ['T','F','N'].forEach(v => { tot[k][v] += r[k][v]; }));
+                                linhasRes.push([mesesNome[+mk.slice(5, 7) - 1] + '/' + mk.slice(0, 4), r['1'].T, r['1'].F, r['1'].N, r['2'].T, r['2'].F, r['2'].N]);
+                            });
+                            linhasRes.push(['TOTAL', tot['1'].T, tot['1'].F, tot['1'].N, tot['2'].T, tot['2'].F, tot['2'].N]);
+                            const linhasEq = [['Turma','Colaborador']];
+                            ['1','2'].forEach(k => { const ids = idsTurma(k); if (!ids.length) linhasEq.push([nomeTurma(k), '(sem colaboradores)']); else ids.forEach(id => linhasEq.push([nomeTurma(k), getNomeColab(id)])); });
+                            const wb = XLSX.utils.book_new();
+                            const ws1 = XLSX.utils.aoa_to_sheet(linhas); ws1['!cols'] = [{wch:12},{wch:16},{wch:16},{wch:26},{wch:26}];
+                            const ws2 = XLSX.utils.aoa_to_sheet(linhasRes); ws2['!cols'] = [{wch:16},{wch:26},{wch:26},{wch:26},{wch:26},{wch:26},{wch:26}];
+                            const ws3 = XLSX.utils.aoa_to_sheet(linhasEq); ws3['!cols'] = [{wch:24},{wch:40}];
+                            XLSX.utils.book_append_sheet(wb, ws1, 'Escala dia a dia');
+                            XLSX.utils.book_append_sheet(wb, ws2, 'Resumo por mês');
+                            XLSX.utils.book_append_sheet(wb, ws3, 'Turmas');
+                            XLSX.writeFile(wb, 'Escala_5x2_' + ini + '_a_' + fimAno + '.xlsx');
+                            if (semDef) setTimeout(() => alert('Atenção: ' + semDef + ' dia(s) entre ' + fmtBR(ini) + ' e ' + fmtBR(fimAno) + ' estão sem definição na escala (aparecem como "Não definido"). Use "Repetir padrão até o fim do ano" para completar.'), 300);
+                        };
                         const soltar = (e, ds) => {
                             e.preventDefault(); setSimAlvo(null);
                             const [t, origem, st] = (e.dataTransfer.getData('text/plain') || '').split('|');
@@ -8968,6 +9016,7 @@
                                             <span style={{fontSize:'17px',fontWeight:'900',color:'#1e293b',textTransform:'capitalize'}}>{nomeMes}</span>
                                             <button onClick={() => { setSimMes(hojeStr.slice(0, 7)); setSimDiaSel(null); }} style={{padding:'4px 12px',borderRadius:'10px',border:'1.5px solid #e2e8f0',background:'white',fontWeight:'800',fontSize:'11px',color:'#64748b',cursor:'pointer'}}>Hoje</button>
                                             <button onClick={baixarImagemWhatsApp} title="Baixa a escala deste mês em imagem (PNG) para enviar no WhatsApp" style={{padding:'4px 12px',borderRadius:'10px',border:'1.5px solid #bbf7d0',background:'#f0fdf4',fontWeight:'800',fontSize:'11px',color:'#15803d',cursor:'pointer'}}>📲 Baixar imagem para WhatsApp</button>
+                                            <button onClick={baixarExcelEscala} title="Baixa em Excel toda a escala definida, do primeiro dia definido até 31/12, com turmas, dias de trabalho e folga" style={{padding:'4px 12px',borderRadius:'10px',border:'1.5px solid #bbf7d0',background:'#f0fdf4',fontWeight:'800',fontSize:'11px',color:'#15803d',cursor:'pointer'}}>📊 Baixar escala do ano (Excel)</button>
                                         </div>
                                         <button onClick={() => mudarMes(1)} style={{padding:'6px 14px',borderRadius:'10px',border:'1.5px solid #e2e8f0',background:'white',fontWeight:'900',cursor:'pointer'}}>▶</button>
                                     </div>
