@@ -12,6 +12,7 @@
     <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 
     <!-- ══════════════════════════════════════════════════════════════
          FIREBASE — Authentication + Firestore (perfis de usuário)
@@ -8877,6 +8878,109 @@
                             XLSX.writeFile(wb, 'Escala_5x2_' + ini + '_a_' + fimAno + '.xlsx');
                             if (semDef) setTimeout(() => alert('Atenção: ' + semDef + ' dia(s) entre ' + fmtBR(ini) + ' e ' + fmtBR(fimAno) + ' estão sem definição na escala (aparecem como "Não definido"). Use "Repetir padrão até o fim do ano" para completar.'), 300);
                         };
+                        // ── Excel no MODELO "Escala de revezamento" (colaboradores nas linhas, Sem N – Dia nas colunas) ──
+                        // MARCADOR_EXCEL_MODELO_INI
+                        const baixarExcelModelo = async () => {
+                            // Textos do cabeçalho (edite aqui se o turno/horário mudar)
+                            const EXCEL_TITULO_TURNO = 'TERCEIRO TURNO';
+                            const EXCEL_HORARIO = 'Horário previsto: 22h15 às 06h30 | Intervalo: 01h00 às 02h00 | Sábado: folga coletiva';
+                            if (typeof ExcelJS === 'undefined') { alert('Biblioteca de Excel (ExcelJS) não carregada. Verifique a conexão e tente novamente.'); return; }
+                            const proj = calcProjecao(simAtrib);
+                            if (!proj) { alert('Não há escala definida na simulação para baixar. Defina o padrão no calendário (arraste as turmas para os dias).'); return; }
+                            const DIA = 86400000;
+                            const U = (x) => Date.UTC(+x.slice(0, 4), +x.slice(5, 7) - 1, +x.slice(8, 10));
+                            const Sd = (ms) => new Date(ms).toISOString().slice(0, 10);
+                            const src = proj.novo;
+                            // Grade = trecho definido no calendário (até 8 semanas). Se já passou disso (ex.: padrão repetido até 31/12),
+                            // usa o ciclo detectado (proj.periodo) para não gerar 52 semanas.
+                            const compBloco = Math.round((U(proj.ultimo) - U(proj.primeiro)) / DIA) + 1;
+                            const diasGrade = compBloco <= 56 ? compBloco : proj.periodo;
+                            const iniCiclo = U(proj.primeiro);
+                            const dowIni = new Date(iniCiclo).getUTCDay();
+                            const domingo1 = iniCiclo - dowIni * DIA;
+                            const nSem = Math.ceil((dowIni + diasGrade) / 7);
+                            const fimCiclo = domingo1 + (nSem * 7 - 1) * DIA; // semanas completas (dias após o trecho vêm da projeção do padrão)
+                            const nomesDia = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+                            const limpaNome = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
+                            // Grupo A = turma que trabalha o 1º domingo da grade; a outra é B
+                            const stDom = src[Sd(domingo1)] || {};
+                            const turmaA = stDom['2'] === 'T' && stDom['1'] !== 'T' ? '2' : '1';
+                            const turmaB = turmaA === '1' ? '2' : '1';
+                            const grupos = [[turmaA, 'A'], [turmaB, 'B']];
+                            const linhasColab = [];
+                            grupos.forEach(([t, letra]) => {
+                                idsTurma(t).map(id => ({ id, nome: limpaNome(getNomeColab(id)) }))
+                                    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+                                    .forEach(c => linhasColab.push({ nome: c.nome, grupo: letra, turma: t }));
+                            });
+                            if (!linhasColab.length) { alert('Nenhuma das duas turmas tem colaboradores. Cadastre-os na sub-aba Gestão de Turmas e tente novamente.'); return; }
+                            const nCols = 2 + nSem * 7;
+                            const wb = new ExcelJS.Workbook();
+                            const ws = wb.addWorksheet('Escala nominal', { views: [{ state: 'frozen', xSplit: 2, ySplit: 3, showGridLines: false }] });
+                            const AZUL = 'FF17365D';
+                            ws.getColumn(1).width = 39; ws.getColumn(2).width = 16;
+                            for (let c = 3; c <= nCols; c++) ws.getColumn(c).width = 12;
+                            // Linha 1 — título
+                            ws.mergeCells(1, 1, 1, nCols);
+                            const c1 = ws.getCell(1, 1);
+                            c1.value = 'ESCALA DE REVEZAMENTO – ' + EXCEL_TITULO_TURNO + ' | CICLO DE ' + nSem + ' SEMANAS';
+                            c1.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+                            c1.alignment = { horizontal: 'center' };
+                            for (let c = 1; c <= nCols; c++) ws.getCell(1, c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: AZUL } };
+                            ws.getRow(1).height = 26.1;
+                            // Linha 2 — horário
+                            ws.mergeCells(2, 1, 2, nCols);
+                            const c2 = ws.getCell(2, 1);
+                            c2.value = EXCEL_HORARIO;
+                            c2.font = { name: 'Calibri', size: 11, color: { argb: 'FF404040' } };
+                            c2.alignment = { horizontal: 'center' };
+                            // Linha 3 — cabeçalho
+                            const cab = ['Colaborador', 'Grupo domingo'];
+                            for (let s = 1; s <= nSem; s++) nomesDia.forEach(n => cab.push('Sem ' + s + ' – ' + n));
+                            cab.forEach((txt, i) => {
+                                const c = ws.getCell(3, i + 1);
+                                c.value = txt;
+                                c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+                                c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: AZUL } };
+                                c.alignment = { horizontal: 'center', vertical: 'center', wrapText: true };
+                            });
+                            ws.getRow(3).height = 38.1;
+                            // Linhas de colaboradores
+                            let semDef = 0;
+                            linhasColab.forEach((p, i) => {
+                                const r = 4 + i;
+                                const cn = ws.getCell(r, 1);
+                                cn.value = p.nome;
+                                cn.font = { name: 'Calibri', size: 9, bold: true };
+                                cn.alignment = { horizontal: 'left', vertical: 'center' };
+                                const cg = ws.getCell(r, 2);
+                                cg.value = p.grupo;
+                                cg.font = { name: 'Calibri', size: 11 };
+                                cg.alignment = { horizontal: 'center', vertical: 'center' };
+                                for (let k = 0; k < nSem * 7; k++) {
+                                    const t = domingo1 + k * DIA;
+                                    const cel = ws.getCell(r, 3 + k);
+                                    const dentro = t >= iniCiclo && t <= fimCiclo;
+                                    const v = dentro && src[Sd(t)] ? src[Sd(t)][p.turma] : null;
+                                    cel.alignment = { horizontal: 'center', vertical: 'center' };
+                                    if (v === 'T' || v === 'F') {
+                                        cel.value = v === 'T' ? 'TRABALHO' : 'FOLGA';
+                                        cel.font = { name: 'Calibri', size: 9, bold: true, color: { argb: v === 'T' ? 'FF006100' : 'FF9C0006' } };
+                                        cel.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: v === 'T' ? 'FFE2F0D9' : 'FFFCE4D6' } };
+                                    } else if (dentro) semDef++;
+                                }
+                            });
+                            ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3 + linhasColab.length, column: nCols } };
+                            const buf = await wb.xlsx.writeBuffer();
+                            const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                            const a = document.createElement('a');
+                            a.href = URL.createObjectURL(blob);
+                            a.download = 'Escala_5x2_Ciclo_' + Sd(domingo1) + '.xlsx';
+                            document.body.appendChild(a); a.click(); a.remove();
+                            setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+                            if (semDef) setTimeout(() => alert('Atenção: ' + semDef + ' célula(s) do ciclo ficaram sem definição e foram deixadas em branco.'), 300);
+                        };
+                        // MARCADOR_EXCEL_MODELO_FIM
                         const soltar = (e, ds) => {
                             e.preventDefault(); setSimAlvo(null);
                             const [t, origem, st] = (e.dataTransfer.getData('text/plain') || '').split('|');
@@ -9016,7 +9120,8 @@
                                             <span style={{fontSize:'17px',fontWeight:'900',color:'#1e293b',textTransform:'capitalize'}}>{nomeMes}</span>
                                             <button onClick={() => { setSimMes(hojeStr.slice(0, 7)); setSimDiaSel(null); }} style={{padding:'4px 12px',borderRadius:'10px',border:'1.5px solid #e2e8f0',background:'white',fontWeight:'800',fontSize:'11px',color:'#64748b',cursor:'pointer'}}>Hoje</button>
                                             <button onClick={baixarImagemWhatsApp} title="Baixa a escala deste mês em imagem (PNG) para enviar no WhatsApp" style={{padding:'4px 12px',borderRadius:'10px',border:'1.5px solid #bbf7d0',background:'#f0fdf4',fontWeight:'800',fontSize:'11px',color:'#15803d',cursor:'pointer'}}>📲 Baixar imagem para WhatsApp</button>
-                                            <button onClick={baixarExcelEscala} title="Baixa em Excel toda a escala definida, do primeiro dia definido até 31/12, com turmas, dias de trabalho e folga" style={{padding:'4px 12px',borderRadius:'10px',border:'1.5px solid #bbf7d0',background:'#f0fdf4',fontWeight:'800',fontSize:'11px',color:'#15803d',cursor:'pointer'}}>📊 Baixar escala do ano (Excel)</button>
+                                            <button onClick={baixarExcelModelo} title="Baixa em Excel no modelo de revezamento: colaboradores nas linhas, Sem N – Dia nas colunas, TRABALHO/FOLGA coloridos" style={{padding:'4px 12px',borderRadius:'10px',border:'1.5px solid #bbf7d0',background:'#f0fdf4',fontWeight:'800',fontSize:'11px',color:'#15803d',cursor:'pointer'}}>📊 Baixar escala (modelo Excel)</button>
+                                            <button onClick={baixarExcelEscala} title="Baixa em Excel toda a escala definida, do primeiro dia definido até 31/12, com turmas, dias de trabalho e folga" style={{padding:'4px 12px',borderRadius:'10px',border:'1.5px solid #bbf7d0',background:'#f0fdf4',fontWeight:'800',fontSize:'11px',color:'#15803d',cursor:'pointer'}}>📅 Dia a dia do ano (Excel)</button>
                                         </div>
                                         <button onClick={() => mudarMes(1)} style={{padding:'6px 14px',borderRadius:'10px',border:'1.5px solid #e2e8f0',background:'white',fontWeight:'900',cursor:'pointer'}}>▶</button>
                                     </div>
