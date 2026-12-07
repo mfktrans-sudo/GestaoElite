@@ -4,15 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistema de Gestão - Equipe Elite</title>
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 
     <!-- ══════════════════════════════════════════════════════════════
          FIREBASE — Authentication + Firestore (perfis de usuário)
@@ -8884,6 +8882,7 @@
                             // Textos do cabeçalho (edite aqui se o turno/horário mudar)
                             const EXCEL_TITULO_TURNO = 'TERCEIRO TURNO';
                             const EXCEL_HORARIO = 'Horário previsto: 22h15 às 06h30 | Intervalo: 01h00 às 02h00 | Sábado: folga coletiva';
+                            if (typeof ExcelJS === 'undefined') { try { await new Promise((ok, err) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'; s.onload = ok; s.onerror = err; document.head.appendChild(s); }); } catch (e) {} }
                             if (typeof ExcelJS === 'undefined') { alert('Biblioteca de Excel (ExcelJS) não carregada. Verifique a conexão e tente novamente.'); return; }
                             const proj = calcProjecao(simAtrib);
                             if (!proj) { alert('Não há escala definida na simulação para baixar. Defina o padrão no calendário (arraste as turmas para os dias).'); return; }
@@ -8902,11 +8901,8 @@
                             const fimCiclo = domingo1 + (nSem * 7 - 1) * DIA; // semanas completas (dias após o trecho vêm da projeção do padrão)
                             const nomesDia = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
                             const limpaNome = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
-                            // Grupo A = turma que trabalha o 1º domingo da grade; a outra é B
-                            const stDom = src[Sd(domingo1)] || {};
-                            const turmaA = stDom['2'] === 'T' && stDom['1'] !== 'T' ? '2' : '1';
-                            const turmaB = turmaA === '1' ? '2' : '1';
-                            const grupos = [[turmaA, 'A'], [turmaB, 'B']];
+                            // Grupo = a própria turma cadastrada em Gestão de Turmas (Turma 1 e Turma 2)
+                            const grupos = [['1', nomeTurma('1')], ['2', nomeTurma('2')]];
                             const linhasColab = [];
                             grupos.forEach(([t, letra]) => {
                                 idsTurma(t).map(id => ({ id, nome: limpaNome(getNomeColab(id)) }))
@@ -25640,19 +25636,67 @@ table{width:100%;border-collapse:collapse;}th,td{border-bottom:1px solid #e2e8f0
         root.render(<App />);
     </script>
     <script>
+        // ══════════════════════════════════════════════════════════════
+        // CARREGADOR DO APP (JSX → JS) COM CACHE
+        // O código-fonte (JSX) continua inteiro e editável em #appSource.
+        // 1ª abertura (ou após qualquer edição no código): baixa o Babel, compila e guarda o resultado.
+        // Aberturas seguintes: executa o resultado guardado, sem baixar nem compilar nada.
+        // O cache é identificado por um hash do código-fonte: editou o código → recompila sozinho.
+        // Usa o runtime "classic" do JSX (React.createElement); o "automatic" injeta um import
+        // que quebra num <script> comum.
+        // ══════════════════════════════════════════════════════════════
         (function() {
-            // Correção cirúrgica: força o Babel a usar o runtime "classic" do JSX
-            // (React.createElement) em vez do runtime "automatic" padrão da versão
-            // atual do @babel/standalone servida pelo CDN, que injeta um
-            // "import ... from 'react/jsx-runtime'" no código gerado. Como o
-            // script final é inserido como <script> comum (não type="module"),
-            // esse import quebrava com "Cannot use import statement outside a
-            // module", travando o React antes de montar a tela.
-            var code = document.getElementById('appSource').textContent;
-            var result = Babel.transform(code, { presets: [['react', { runtime: 'classic' }]] });
-            var s = document.createElement('script');
-            s.text = result.code;
-            document.body.appendChild(s);
+            var fonte = document.getElementById('appSource').textContent;
+            function hashDe(str) {
+                var h = 5381;
+                for (var i = 0; i < str.length; i++) { h = ((h << 5) + h + str.charCodeAt(i)) | 0; }
+                return str.length + '_' + (h >>> 0);
+            }
+            var chave = hashDe(fonte);
+            function executar(js) {
+                var s = document.createElement('script');
+                s.text = js;
+                document.body.appendChild(s);
+            }
+            function abrirDB(cb) {
+                try {
+                    var rq = indexedDB.open('gestaoEliteCompilado', 1);
+                    rq.onupgradeneeded = function(e) { e.target.result.createObjectStore('c'); };
+                    rq.onsuccess = function(e) { cb(e.target.result); };
+                    rq.onerror = function() { cb(null); };
+                } catch (e) { cb(null); }
+            }
+            function lerCache(db, cb) {
+                if (!db) { cb(null); return; }
+                try {
+                    var rq = db.transaction('c', 'readonly').objectStore('c').get('app');
+                    rq.onsuccess = function() { cb(rq.result || null); };
+                    rq.onerror = function() { cb(null); };
+                } catch (e) { cb(null); }
+            }
+            function gravarCache(db, js) {
+                if (!db) return;
+                try { db.transaction('c', 'readwrite').objectStore('c').put({ chave: chave, js: js }, 'app'); } catch (e) {}
+            }
+            function compilarEExecutar(db) {
+                function compilar() {
+                    var result = Babel.transform(fonte, { presets: [['react', { runtime: 'classic' }]] });
+                    gravarCache(db, result.code);
+                    executar(result.code);
+                }
+                if (typeof Babel !== 'undefined') { compilar(); return; }
+                var sb = document.createElement('script');
+                sb.src = 'https://unpkg.com/@babel/standalone/babel.min.js';
+                sb.onload = compilar;
+                sb.onerror = function() { alert('Não foi possível carregar o compilador (Babel). Verifique a conexão e recarregue a página.'); };
+                document.head.appendChild(sb);
+            }
+            abrirDB(function(db) {
+                lerCache(db, function(c) {
+                    if (c && c.chave === chave && c.js) { executar(c.js); }
+                    else { compilarEExecutar(db); }
+                });
+            });
         })();
     </script>
 </body>
