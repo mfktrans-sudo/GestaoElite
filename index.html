@@ -5408,15 +5408,17 @@
             };
             const slots = [[12, 332], [349, 338], [696, 338], [1038, 361], [1402, 377], [1780, 358]];
             const css = `
-                .nv-wrap{overflow-x:auto;margin-bottom:24px}
-                .nv-box{position:relative;overflow:hidden;width:100%;min-width:900px;aspect-ratio:2172/724;border-radius:1.6% / 4.8%;container-type:inline-size;box-shadow:0 8px 28px rgba(14,116,144,.28)}
+                .nv-wrap{display:flex;flex-wrap:wrap;overflow:hidden;border-radius:16px;background:linear-gradient(180deg,#38bdf8,#0284c7);box-shadow:0 6px 20px rgba(14,116,144,.25);margin-bottom:24px}
+                .nv-art{flex:0 1 62%;max-width:850px;min-width:320px;aspect-ratio:2172/470;align-self:center;position:relative;overflow:hidden}
+                .nv-box{position:absolute;left:0;top:0;width:100%;aspect-ratio:2172/724;overflow:hidden;container-type:inline-size}
+                .nv-lista{flex:1 1 300px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px;align-content:center;padding:8px 10px}
                 .nv-cena{position:absolute;inset:0}
                 .nv-fx{position:absolute;pointer-events:none;border-radius:50%}
-                .nv-card{position:absolute;box-sizing:border-box;display:flex;align-items:center;padding:0 .7cqw 0 .4cqw;background:#fff;border-radius:3cqw;overflow:hidden;box-shadow:0 .3cqw .8cqw rgba(3,105,161,.35)}
+                .nv-card{position:relative;display:flex;align-items:center;min-width:0;padding:4px 10px 4px 4px;background:#fff;border-radius:40px;overflow:hidden;box-shadow:0 3px 8px rgba(3,105,161,.3)}
                 .nv-card:after{content:'';position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(125,211,252,.45),transparent);animation:nv-brilho 4.5s ease-in-out infinite}
                 .nv-hoje{background:#fff7ed;animation:nv-hoje 1.4s ease-in-out infinite}
-                .nv-in{display:flex;align-items:center;gap:.6cqw;min-width:0;animation:nv-entra .8s ease both}
-                .nv-foto{width:3.8cqw;height:3.8cqw;flex-shrink:0;border-radius:50%;overflow:hidden;border:.18cqw solid #f59e0b;background:#ffedd5;display:flex;align-items:center;justify-content:center;font-size:1.6cqw;animation:nv-anel 2.4s ease-in-out infinite}
+                .nv-in{display:flex;align-items:center;gap:8px;min-width:0;animation:nv-entra .8s ease both}
+                .nv-foto{width:40px;height:40px;flex-shrink:0;border-radius:50%;overflow:hidden;border:2px solid #f59e0b;background:#ffedd5;display:flex;align-items:center;justify-content:center;font-size:18px;animation:nv-anel 2.4s ease-in-out infinite}
                 .nv-linha{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
                 .nv-mes{position:absolute;display:flex;flex-direction:column;gap:.9cqw;align-items:center;justify-content:center;border-radius:1.4cqw;background:linear-gradient(180deg,#b45f2a,#8a4318);color:#ffd21f;font:900 5.3cqw/1 'Arial Black',Impact,sans-serif;white-space:nowrap;-webkit-text-stroke:.55cqw #1d4ed8;paint-order:stroke fill;text-shadow:0 .4cqw .5cqw rgba(0,0,0,.35)}
                 @keyframes nv-bolo{0%,100%{transform:translateY(0) rotate(-.5deg)}50%{transform:translateY(-.8%) rotate(.6deg) scale(1.01)}}
@@ -5428,8 +5430,8 @@
                 @keyframes nv-faisca{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
                 @keyframes nv-brilho{0%,45%{left:-40%}100%{left:130%}}
                 @keyframes nv-entra{from{opacity:0;transform:translateY(60%)}to{opacity:1;transform:none}}
-                @keyframes nv-anel{50%{box-shadow:0 0 0 .3cqw rgba(245,158,11,.35)}}
-                @keyframes nv-hoje{50%{box-shadow:0 0 0 .45cqw rgba(239,68,68,.75)}}
+                @keyframes nv-anel{50%{box-shadow:0 0 0 3px rgba(245,158,11,.35)}}
+                @keyframes nv-hoje{50%{box-shadow:0 0 0 4px rgba(239,68,68,.75)}}
                 @media (prefers-reduced-motion:reduce){.nv-box *,.nv-box *:after{animation:none!important}}
             `;
             const chamas = [[98, 85], [153, 62], [207, 62], [260, 82]];
@@ -5438,11 +5440,9 @@
             return (
                 <div className="nv-wrap">
                     <style>{css}</style>
-                    <div className="nv-box">
+                    <div className="nv-art"><div className="nv-box">
                         <div className="nv-img nv-cena" />
-                        {cena(190, 260, 200, 200, 'nv-bolo 3s ease-in-out infinite')}
-                        {cena(1120, 105, 75, 110, 'nv-balao 4s ease-in-out infinite')}
-                        {cena(1240, 200, 75, 110, 'nv-balao 4.8s ease-in-out -1.5s infinite')}
+                        {cena(172, 260, 148, 200, 'nv-bolo 3s ease-in-out infinite')}
                         {cena(1910, 120, 95, 135, 'nv-balao 4.4s ease-in-out -.8s infinite')}
                         {cena(2075, 90, 85, 115, 'nv-balao 3.8s ease-in-out -2s infinite')}
                         {cena(45, 355, 50, 70, 'nv-balao 3.6s ease-in-out infinite')}
@@ -5453,19 +5453,20 @@
                         {faiscas.map(([x, y], i) => <div key={'f' + i} className="nv-fx" style={{ ...px(x, y, 26, 26), background: 'radial-gradient(circle,#fff 15%,transparent 65%)', animation: `nv-faisca 2.6s ease-in-out ${i * .4}s infinite both` }} />)}
                         {/* a imagem traz "DE DEZEMBRO"; nos demais meses o nome do mês é atualizado */}
                         {mes !== 11 && <div className="nv-mes" style={{ ...px(322, 72, 850, 240), transform: 'rotate(-1.6deg)' }}><span style={{ color: '#fff', fontSize: '3.7cqw' }}>ANIVERSARIANTES</span><span>DE {mesNome}</span></div>}
-                        {slots.map(([x, w], i) => {
-                            const c = visiveis[i];
+                    </div></div>
+                    <div className="nv-lista">
+                        {visiveis.map((c, i) => {
                             const hoje = c && ehHoje(c);
                             return (
-                                <div key={i} className={'nv-card' + (hoje ? ' nv-hoje' : '')} style={px(x, 470, w, 119)}>
-                                    <div className="nv-in" key={c ? c.id : 'vazio'} style={{ animationDelay: (i * .15) + 's' }}>
+                                <div key={c.id} className={'nv-card' + (hoje ? ' nv-hoje' : '')} >
+                                    <div className="nv-in" style={{ animationDelay: (i * .15) + 's' }}>
                                         <div className="nv-foto">
                                             {c && c.foto ? <img src={c.foto} alt={c.nome} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '🎂'}
                                         </div>
                                         <div style={{ minWidth: 0 }}>
-                                            <div className="nv-linha" style={{ fontWeight: 900, fontSize: '.78cqw', color: '#0b2a5b' }} title={c ? c.nome : ''}>{c ? c.nome : 'Feliz Aniversário!'}</div>
-                                            <div className="nv-linha" style={{ fontWeight: 700, fontSize: '.63cqw', color: '#475569' }}>{c ? c.cargo : 'Equipe'}</div>
-                                            {c && <div className="nv-linha" style={{ fontWeight: 900, fontSize: '.72cqw', color: '#ea580c' }}>{hoje ? '🎉 É HOJE!' : '📅 Dia ' + (c.dataNascimento || '').split('-').reverse().slice(0, 2).join('/')}</div>}
+                                            <div className="nv-linha" style={{ fontWeight: 900, fontSize: '12px', color: '#0b2a5b' }} title={c ? c.nome : ''}>{c ? c.nome : 'Feliz Aniversário!'}</div>
+                                            <div className="nv-linha" style={{ fontWeight: 700, fontSize: '9px', color: '#475569' }}>{c ? c.cargo : 'Equipe'}</div>
+                                            {c && <div className="nv-linha" style={{ fontWeight: 900, fontSize: '10.5px', color: '#ea580c' }}>{hoje ? '🎉 É HOJE!' : '📅 Dia ' + (c.dataNascimento || '').split('-').reverse().slice(0, 2).join('/')}</div>}
                                         </div>
                                     </div>
                                 </div>
@@ -5502,21 +5503,31 @@
                 const m = `radial-gradient(ellipse ${rx / 21.72}% ${ry / 7.24}% at ${cx / 21.72}% ${cy / 7.24}%, #000 72%, transparent 100%)`;
                 return <div className="fv-img fv-cena" style={{ WebkitMaskImage: m, maskImage: m, transformOrigin: `${cx / 21.72}% ${cy / 7.24}%`, animation: anim }} />;
             };
+            // recorte pelo contorno: a figura inteira se move junta, sem dividir cabeça, asas ou braços
+            const recorte = (pontos, anim) => {
+                const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2172 724' preserveAspectRatio='none'><filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='5'/></filter><polygon points='${pontos}' filter='url(#b)'/></svg>`;
+                const m = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+                const p = pontos.split(' ').map(q => q.split(',').map(Number));
+                const meio = n => (Math.min(...p.map(q => q[n])) + Math.max(...p.map(q => q[n]))) / 2;
+                return <div className="fv-img fv-cena" style={{ WebkitMaskImage: m, maskImage: m, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', transformOrigin: `${meio(0) / 21.72}% ${meio(1) / 7.24}%`, animation: anim }} />;
+            };
             const slots = [[11, 314], [332, 329], [669, 325], [1001, 347], [1356, 355], [1719, 332]];
             const css = `
-                .fv-wrap{overflow-x:auto;margin-bottom:20px}
-                .fv-box{position:relative;overflow:hidden;width:100%;min-width:900px;aspect-ratio:2172/724;border-radius:1.6% / 4.8%;container-type:inline-size;box-shadow:0 8px 28px rgba(14,116,144,.28)}
+                .fv-wrap{display:flex;flex-wrap:wrap;overflow:hidden;border-radius:16px;background:linear-gradient(180deg,#38bdf8,#0891b2);box-shadow:0 6px 20px rgba(14,116,144,.25);margin-bottom:20px}
+                .fv-art{flex:0 1 62%;max-width:850px;min-width:320px;aspect-ratio:2172/510;align-self:center;position:relative;overflow:hidden}
+                .fv-box{position:absolute;left:0;top:0;width:100%;aspect-ratio:2172/724;overflow:hidden;container-type:inline-size}
+                .fv-lista{flex:1 1 300px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px;align-content:center;padding:8px 10px}
                 .fv-cena{position:absolute;inset:0}
                 .fv-fx{position:absolute;pointer-events:none;border-radius:50%}
-                .fv-card{position:absolute;box-sizing:border-box;display:flex;align-items:center;gap:.6cqw;padding:0 .7cqw 0 .4cqw;background:#fff;border-radius:3cqw;overflow:hidden;box-shadow:0 .3cqw .8cqw rgba(3,105,161,.35)}
+                .fv-card{position:relative;display:flex;align-items:center;min-width:0;padding:4px 10px 4px 4px;background:#fff;border-radius:40px;overflow:hidden;box-shadow:0 3px 8px rgba(3,105,161,.3)}
                 .fv-card:after{content:'';position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(125,211,252,.45),transparent);animation:fv-brilho 4.5s ease-in-out infinite}
-                .fv-in{display:flex;align-items:center;gap:.6cqw;min-width:0;animation:fv-entra .8s ease both}
-                .fv-foto{width:3.5cqw;height:3.5cqw;flex-shrink:0;border-radius:50%;overflow:hidden;border:.18cqw solid #f59e0b;background:#ffedd5;display:flex;align-items:center;justify-content:center;font-size:1.6cqw;animation:fv-anel 2.4s ease-in-out infinite}
+                .fv-in{display:flex;align-items:center;gap:8px;min-width:0;animation:fv-entra .8s ease both}
+                .fv-foto{width:40px;height:40px;flex-shrink:0;border-radius:50%;overflow:hidden;border:2px solid #f59e0b;background:#ffedd5;display:flex;align-items:center;justify-content:center;font-size:18px;animation:fv-anel 2.4s ease-in-out infinite}
                 .fv-linha{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
-                @keyframes fv-aviao{0%,100%{transform:translate(0,0)}50%{transform:translate(.35%,-1.1%) scale(1.012)}}
-                @keyframes fv-nado{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(.15%,.8%) rotate(.6deg)}}
-                @keyframes fv-aceno{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.9deg) translateY(-.5%)}}
-                @keyframes fv-surfe{0%,100%{transform:translate(0,0) rotate(0)}33%{transform:translate(-.35%,-.9%) rotate(-.9deg)}66%{transform:translate(.25%,.3%) rotate(.6deg)}}
+                @keyframes fv-aviao{0%,100%{transform:translate(0,0)}50%{transform:translate(.3%,-.9%)}}
+                @keyframes fv-nado{0%,100%{transform:translate(0,0)}50%{transform:translate(.2%,.8%) rotate(.4deg)}}
+                @keyframes fv-aceno{0%,100%{transform:translate(0,0) rotate(-.4deg)}50%{transform:translate(0,-.7%) rotate(.5deg)}}
+                @keyframes fv-surfe{0%,100%{transform:translate(0,0)}33%{transform:translate(-.35%,-.8%) rotate(-.5deg)}66%{transform:translate(.2%,.2%) rotate(.3deg)}}
                 @keyframes fv-palmeira{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(1deg)}}
                 @keyframes fv-barco{0%,100%{transform:translateX(-.25%) rotate(-1deg)}50%{transform:translateX(.35%) rotate(1deg)}}
                 @keyframes fv-sol{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:.85;transform:scale(1.2)}}
@@ -5524,7 +5535,7 @@
                 @keyframes fv-faisca{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
                 @keyframes fv-brilho{0%,45%{left:-40%}100%{left:130%}}
                 @keyframes fv-entra{from{opacity:0;transform:translateY(60%)}to{opacity:1;transform:none}}
-                @keyframes fv-anel{50%{box-shadow:0 0 0 .3cqw rgba(245,158,11,.35)}}
+                @keyframes fv-anel{50%{box-shadow:0 0 0 3px rgba(245,158,11,.35)}}
                 @media (prefers-reduced-motion:reduce){.fv-box *,.fv-box *:after{animation:none!important}}
             `;
             const gotas = [[470,480],[505,465],[760,475],[800,488],[990,478],[1025,465],[1165,472],[1200,485],[1590,450],[1640,430],[1800,420],[1850,440]];
@@ -5532,30 +5543,31 @@
             return (
                 <div className="fv-wrap">
                     <style>{css}</style>
-                    <div className="fv-box">
+                    <div className="fv-art"><div className="fv-box">
                         <div className="fv-img fv-cena" />
-                        {cena(1190, 160, 475, 155, 'fv-aviao 5s ease-in-out infinite')}
-                        {cena(620, 430, 185, 92, 'fv-nado 3s ease-in-out infinite')}
-                        {cena(1100, 395, 150, 135, 'fv-aceno 2.2s ease-in-out infinite')}
-                        {cena(1705, 355, 185, 165, 'fv-surfe 3.4s ease-in-out infinite')}
                         {cena(1955, 150, 215, 165, 'fv-palmeira 4.5s ease-in-out infinite')}
                         {cena(125, 395, 65, 52, 'fv-barco 4s ease-in-out infinite')}
+                        {recorte('705,0 800,0 1005,65 1190,70 1320,0 1450,0 1540,35 1535,110 1670,180 1668,240 1550,245 1505,300 1370,305 1275,245 1190,272 1050,265 1005,195 850,120 720,65', 'fv-aviao 6s ease-in-out infinite')}
+                        {recorte('432,385 560,390 675,405 695,335 750,315 815,330 840,420 815,465 845,515 610,520 555,470 435,440', 'fv-nado 3.2s ease-in-out infinite')}
+                        {recorte('945,395 990,375 995,325 1080,295 1165,305 1210,255 1295,250 1285,320 1215,430 1200,510 1025,510 995,465 945,440', 'fv-aceno 2.6s ease-in-out infinite')}
+                        {recorte('1665,180 1790,175 1815,260 1870,295 1865,420 1800,470 1530,470 1525,405 1590,380 1595,285 1665,255', 'fv-surfe 3.6s ease-in-out infinite')}
                         <div className="fv-fx" style={{ ...px(1990, -90, 260, 260), background: 'radial-gradient(circle,rgba(255,247,174,.95),transparent 68%)', animation: 'fv-sol 4s ease-in-out infinite' }} />
                         {gotas.map(([x, y], i) => <div key={'g' + i} className="fv-fx" style={{ ...px(x, y, 11, 11), background: '#fff', animation: `fv-gota 1.5s ease-out ${i * .23}s infinite both` }} />)}
                         {faiscas.map(([x, y], i) => <div key={'f' + i} className="fv-fx" style={{ ...px(x, y, 22, 22), background: 'radial-gradient(circle,#fff 15%,transparent 65%)', animation: `fv-faisca 2.6s ease-in-out ${i * .4}s infinite both` }} />)}
-                        {slots.map(([x, w], i) => {
-                            const f = visiveis[i];
+                    </div></div>
+                    <div className="fv-lista">
+                        {visiveis.map((f, i) => {
                             const faltam = f ? Math.round((dia(f.dataInicio) - dia(hojeISO)) / 86400000) : 0;
                             return (
-                                <div key={i} className="fv-card" style={px(x, 513, w, 104)}>
-                                    <div className="fv-in" key={f ? f.id : 'vazio'} style={{ animationDelay: (i * .15) + 's' }}>
+                                <div key={f.id} className="fv-card" >
+                                    <div className="fv-in" style={{ animationDelay: (i * .15) + 's' }}>
                                         <div className="fv-foto">
                                             {f && f.colab.foto ? <img src={f.colab.foto} alt={f.colab.nome} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '🏖️'}
                                         </div>
                                         <div style={{ minWidth: 0 }}>
-                                            <div className="fv-linha" style={{ fontWeight: 900, fontSize: '.74cqw', color: '#0b2a5b' }} title={f ? f.colab.nome : ''}>{f ? f.colab.nome : 'Próximo destino'}</div>
-                                            <div className="fv-linha" style={{ fontWeight: 700, fontSize: '.6cqw', color: '#475569' }}>{f ? f.colab.cargo : 'Sem programação'}</div>
-                                            {f && <div className="fv-linha" style={{ fontWeight: 900, fontSize: '.65cqw', color: '#ea580c' }}>📅 {fmt(f.dataInicio)} a {fmt(f.dataFim)} – {faltam} dia(s)</div>}
+                                            <div className="fv-linha" style={{ fontWeight: 900, fontSize: '12px', color: '#0b2a5b' }} title={f ? f.colab.nome : ''}>{f ? f.colab.nome : 'Próximo destino'}</div>
+                                            <div className="fv-linha" style={{ fontWeight: 700, fontSize: '9px', color: '#475569' }}>{f ? f.colab.cargo : 'Sem programação'}</div>
+                                            {f && <div className="fv-linha" style={{ fontWeight: 900, fontSize: '10px', color: '#ea580c' }}>📅 {fmt(f.dataInicio)} a {fmt(f.dataFim)} – {faltam} dia(s)</div>}
                                         </div>
                                     </div>
                                 </div>
@@ -26424,7 +26436,7 @@ table{width:100%;border-collapse:collapse;}th,td{border-bottom:1px solid #e2e8f0
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
     </script>
-    <script type="text/plain" id="appCompiled" data-chave="2719479_1735010515">
+    <script type="text/plain" id="appCompiled" data-chave="2721294_2981123559">
 const {
   useState,
   useEffect,
@@ -35939,15 +35951,17 @@ function PainelAniversariantes({
   };
   const slots = [[12, 332], [349, 338], [696, 338], [1038, 361], [1402, 377], [1780, 358]];
   const css = `
-                .nv-wrap{overflow-x:auto;margin-bottom:24px}
-                .nv-box{position:relative;overflow:hidden;width:100%;min-width:900px;aspect-ratio:2172/724;border-radius:1.6% / 4.8%;container-type:inline-size;box-shadow:0 8px 28px rgba(14,116,144,.28)}
+                .nv-wrap{display:flex;flex-wrap:wrap;overflow:hidden;border-radius:16px;background:linear-gradient(180deg,#38bdf8,#0284c7);box-shadow:0 6px 20px rgba(14,116,144,.25);margin-bottom:24px}
+                .nv-art{flex:0 1 62%;max-width:850px;min-width:320px;aspect-ratio:2172/470;align-self:center;position:relative;overflow:hidden}
+                .nv-box{position:absolute;left:0;top:0;width:100%;aspect-ratio:2172/724;overflow:hidden;container-type:inline-size}
+                .nv-lista{flex:1 1 300px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px;align-content:center;padding:8px 10px}
                 .nv-cena{position:absolute;inset:0}
                 .nv-fx{position:absolute;pointer-events:none;border-radius:50%}
-                .nv-card{position:absolute;box-sizing:border-box;display:flex;align-items:center;padding:0 .7cqw 0 .4cqw;background:#fff;border-radius:3cqw;overflow:hidden;box-shadow:0 .3cqw .8cqw rgba(3,105,161,.35)}
+                .nv-card{position:relative;display:flex;align-items:center;min-width:0;padding:4px 10px 4px 4px;background:#fff;border-radius:40px;overflow:hidden;box-shadow:0 3px 8px rgba(3,105,161,.3)}
                 .nv-card:after{content:'';position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(125,211,252,.45),transparent);animation:nv-brilho 4.5s ease-in-out infinite}
                 .nv-hoje{background:#fff7ed;animation:nv-hoje 1.4s ease-in-out infinite}
-                .nv-in{display:flex;align-items:center;gap:.6cqw;min-width:0;animation:nv-entra .8s ease both}
-                .nv-foto{width:3.8cqw;height:3.8cqw;flex-shrink:0;border-radius:50%;overflow:hidden;border:.18cqw solid #f59e0b;background:#ffedd5;display:flex;align-items:center;justify-content:center;font-size:1.6cqw;animation:nv-anel 2.4s ease-in-out infinite}
+                .nv-in{display:flex;align-items:center;gap:8px;min-width:0;animation:nv-entra .8s ease both}
+                .nv-foto{width:40px;height:40px;flex-shrink:0;border-radius:50%;overflow:hidden;border:2px solid #f59e0b;background:#ffedd5;display:flex;align-items:center;justify-content:center;font-size:18px;animation:nv-anel 2.4s ease-in-out infinite}
                 .nv-linha{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
                 .nv-mes{position:absolute;display:flex;flex-direction:column;gap:.9cqw;align-items:center;justify-content:center;border-radius:1.4cqw;background:linear-gradient(180deg,#b45f2a,#8a4318);color:#ffd21f;font:900 5.3cqw/1 'Arial Black',Impact,sans-serif;white-space:nowrap;-webkit-text-stroke:.55cqw #1d4ed8;paint-order:stroke fill;text-shadow:0 .4cqw .5cqw rgba(0,0,0,.35)}
                 @keyframes nv-bolo{0%,100%{transform:translateY(0) rotate(-.5deg)}50%{transform:translateY(-.8%) rotate(.6deg) scale(1.01)}}
@@ -35959,8 +35973,8 @@ function PainelAniversariantes({
                 @keyframes nv-faisca{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
                 @keyframes nv-brilho{0%,45%{left:-40%}100%{left:130%}}
                 @keyframes nv-entra{from{opacity:0;transform:translateY(60%)}to{opacity:1;transform:none}}
-                @keyframes nv-anel{50%{box-shadow:0 0 0 .3cqw rgba(245,158,11,.35)}}
-                @keyframes nv-hoje{50%{box-shadow:0 0 0 .45cqw rgba(239,68,68,.75)}}
+                @keyframes nv-anel{50%{box-shadow:0 0 0 3px rgba(245,158,11,.35)}}
+                @keyframes nv-hoje{50%{box-shadow:0 0 0 4px rgba(239,68,68,.75)}}
                 @media (prefers-reduced-motion:reduce){.nv-box *,.nv-box *:after{animation:none!important}}
             `;
   const chamas = [[98, 85], [153, 62], [207, 62], [260, 82]];
@@ -35971,10 +35985,12 @@ function PainelAniversariantes({
   return /*#__PURE__*/React.createElement("div", {
     className: "nv-wrap"
   }, /*#__PURE__*/React.createElement("style", null, css), /*#__PURE__*/React.createElement("div", {
+    className: "nv-art"
+  }, /*#__PURE__*/React.createElement("div", {
     className: "nv-box"
   }, /*#__PURE__*/React.createElement("div", {
     className: "nv-img nv-cena"
-  }), cena(190, 260, 200, 200, 'nv-bolo 3s ease-in-out infinite'), cena(1120, 105, 75, 110, 'nv-balao 4s ease-in-out infinite'), cena(1240, 200, 75, 110, 'nv-balao 4.8s ease-in-out -1.5s infinite'), cena(1910, 120, 95, 135, 'nv-balao 4.4s ease-in-out -.8s infinite'), cena(2075, 90, 85, 115, 'nv-balao 3.8s ease-in-out -2s infinite'), cena(45, 355, 50, 70, 'nv-balao 3.6s ease-in-out infinite'), cena(1950, 360, 225, 135, 'nv-presente 3.2s ease-in-out infinite'), cena(1545, 130, 265, 135, 'nv-texto 3.5s ease-in-out infinite'), chamas.map(([x, y], i) => /*#__PURE__*/React.createElement("div", {
+  }), cena(172, 260, 148, 200, 'nv-bolo 3s ease-in-out infinite'), cena(1910, 120, 95, 135, 'nv-balao 4.4s ease-in-out -.8s infinite'), cena(2075, 90, 85, 115, 'nv-balao 3.8s ease-in-out -2s infinite'), cena(45, 355, 50, 70, 'nv-balao 3.6s ease-in-out infinite'), cena(1950, 360, 225, 135, 'nv-presente 3.2s ease-in-out infinite'), cena(1545, 130, 265, 135, 'nv-texto 3.5s ease-in-out infinite'), chamas.map(([x, y], i) => /*#__PURE__*/React.createElement("div", {
     key: 'c' + i,
     className: "nv-fx",
     style: {
@@ -36010,16 +36026,15 @@ function PainelAniversariantes({
       color: '#fff',
       fontSize: '3.7cqw'
     }
-  }, "ANIVERSARIANTES"), /*#__PURE__*/React.createElement("span", null, "DE ", mesNome)), slots.map(([x, w], i) => {
-    const c = visiveis[i];
+  }, "ANIVERSARIANTES"), /*#__PURE__*/React.createElement("span", null, "DE ", mesNome)))), /*#__PURE__*/React.createElement("div", {
+    className: "nv-lista"
+  }, visiveis.map((c, i) => {
     const hoje = c && ehHoje(c);
     return /*#__PURE__*/React.createElement("div", {
-      key: i,
-      className: 'nv-card' + (hoje ? ' nv-hoje' : ''),
-      style: px(x, 470, w, 119)
+      key: c.id,
+      className: 'nv-card' + (hoje ? ' nv-hoje' : '')
     }, /*#__PURE__*/React.createElement("div", {
       className: "nv-in",
-      key: c ? c.id : 'vazio',
       style: {
         animationDelay: i * .15 + 's'
       }
@@ -36041,7 +36056,7 @@ function PainelAniversariantes({
       className: "nv-linha",
       style: {
         fontWeight: 900,
-        fontSize: '.78cqw',
+        fontSize: '12px',
         color: '#0b2a5b'
       },
       title: c ? c.nome : ''
@@ -36049,14 +36064,14 @@ function PainelAniversariantes({
       className: "nv-linha",
       style: {
         fontWeight: 700,
-        fontSize: '.63cqw',
+        fontSize: '9px',
         color: '#475569'
       }
     }, c ? c.cargo : 'Equipe'), c && /*#__PURE__*/React.createElement("div", {
       className: "nv-linha",
       style: {
         fontWeight: 900,
-        fontSize: '.72cqw',
+        fontSize: '10.5px',
         color: '#ea580c'
       }
     }, hoje ? '🎉 É HOJE!' : '📅 Dia ' + (c.dataNascimento || '').split('-').reverse().slice(0, 2).join('/')))));
@@ -36108,21 +36123,41 @@ function PainelProximasFerias({
       }
     });
   };
+  // recorte pelo contorno: a figura inteira se move junta, sem dividir cabeça, asas ou braços
+  const recorte = (pontos, anim) => {
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2172 724' preserveAspectRatio='none'><filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='5'/></filter><polygon points='${pontos}' filter='url(#b)'/></svg>`;
+    const m = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    const p = pontos.split(' ').map(q => q.split(',').map(Number));
+    const meio = n => (Math.min(...p.map(q => q[n])) + Math.max(...p.map(q => q[n]))) / 2;
+    return /*#__PURE__*/React.createElement("div", {
+      className: "fv-img fv-cena",
+      style: {
+        WebkitMaskImage: m,
+        maskImage: m,
+        WebkitMaskSize: '100% 100%',
+        maskSize: '100% 100%',
+        transformOrigin: `${meio(0) / 21.72}% ${meio(1) / 7.24}%`,
+        animation: anim
+      }
+    });
+  };
   const slots = [[11, 314], [332, 329], [669, 325], [1001, 347], [1356, 355], [1719, 332]];
   const css = `
-                .fv-wrap{overflow-x:auto;margin-bottom:20px}
-                .fv-box{position:relative;overflow:hidden;width:100%;min-width:900px;aspect-ratio:2172/724;border-radius:1.6% / 4.8%;container-type:inline-size;box-shadow:0 8px 28px rgba(14,116,144,.28)}
+                .fv-wrap{display:flex;flex-wrap:wrap;overflow:hidden;border-radius:16px;background:linear-gradient(180deg,#38bdf8,#0891b2);box-shadow:0 6px 20px rgba(14,116,144,.25);margin-bottom:20px}
+                .fv-art{flex:0 1 62%;max-width:850px;min-width:320px;aspect-ratio:2172/510;align-self:center;position:relative;overflow:hidden}
+                .fv-box{position:absolute;left:0;top:0;width:100%;aspect-ratio:2172/724;overflow:hidden;container-type:inline-size}
+                .fv-lista{flex:1 1 300px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px;align-content:center;padding:8px 10px}
                 .fv-cena{position:absolute;inset:0}
                 .fv-fx{position:absolute;pointer-events:none;border-radius:50%}
-                .fv-card{position:absolute;box-sizing:border-box;display:flex;align-items:center;gap:.6cqw;padding:0 .7cqw 0 .4cqw;background:#fff;border-radius:3cqw;overflow:hidden;box-shadow:0 .3cqw .8cqw rgba(3,105,161,.35)}
+                .fv-card{position:relative;display:flex;align-items:center;min-width:0;padding:4px 10px 4px 4px;background:#fff;border-radius:40px;overflow:hidden;box-shadow:0 3px 8px rgba(3,105,161,.3)}
                 .fv-card:after{content:'';position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(125,211,252,.45),transparent);animation:fv-brilho 4.5s ease-in-out infinite}
-                .fv-in{display:flex;align-items:center;gap:.6cqw;min-width:0;animation:fv-entra .8s ease both}
-                .fv-foto{width:3.5cqw;height:3.5cqw;flex-shrink:0;border-radius:50%;overflow:hidden;border:.18cqw solid #f59e0b;background:#ffedd5;display:flex;align-items:center;justify-content:center;font-size:1.6cqw;animation:fv-anel 2.4s ease-in-out infinite}
+                .fv-in{display:flex;align-items:center;gap:8px;min-width:0;animation:fv-entra .8s ease both}
+                .fv-foto{width:40px;height:40px;flex-shrink:0;border-radius:50%;overflow:hidden;border:2px solid #f59e0b;background:#ffedd5;display:flex;align-items:center;justify-content:center;font-size:18px;animation:fv-anel 2.4s ease-in-out infinite}
                 .fv-linha{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
-                @keyframes fv-aviao{0%,100%{transform:translate(0,0)}50%{transform:translate(.35%,-1.1%) scale(1.012)}}
-                @keyframes fv-nado{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(.15%,.8%) rotate(.6deg)}}
-                @keyframes fv-aceno{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.9deg) translateY(-.5%)}}
-                @keyframes fv-surfe{0%,100%{transform:translate(0,0) rotate(0)}33%{transform:translate(-.35%,-.9%) rotate(-.9deg)}66%{transform:translate(.25%,.3%) rotate(.6deg)}}
+                @keyframes fv-aviao{0%,100%{transform:translate(0,0)}50%{transform:translate(.3%,-.9%)}}
+                @keyframes fv-nado{0%,100%{transform:translate(0,0)}50%{transform:translate(.2%,.8%) rotate(.4deg)}}
+                @keyframes fv-aceno{0%,100%{transform:translate(0,0) rotate(-.4deg)}50%{transform:translate(0,-.7%) rotate(.5deg)}}
+                @keyframes fv-surfe{0%,100%{transform:translate(0,0)}33%{transform:translate(-.35%,-.8%) rotate(-.5deg)}66%{transform:translate(.2%,.2%) rotate(.3deg)}}
                 @keyframes fv-palmeira{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(1deg)}}
                 @keyframes fv-barco{0%,100%{transform:translateX(-.25%) rotate(-1deg)}50%{transform:translateX(.35%) rotate(1deg)}}
                 @keyframes fv-sol{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:.85;transform:scale(1.2)}}
@@ -36130,7 +36165,7 @@ function PainelProximasFerias({
                 @keyframes fv-faisca{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
                 @keyframes fv-brilho{0%,45%{left:-40%}100%{left:130%}}
                 @keyframes fv-entra{from{opacity:0;transform:translateY(60%)}to{opacity:1;transform:none}}
-                @keyframes fv-anel{50%{box-shadow:0 0 0 .3cqw rgba(245,158,11,.35)}}
+                @keyframes fv-anel{50%{box-shadow:0 0 0 3px rgba(245,158,11,.35)}}
                 @media (prefers-reduced-motion:reduce){.fv-box *,.fv-box *:after{animation:none!important}}
             `;
   const gotas = [[470, 480], [505, 465], [760, 475], [800, 488], [990, 478], [1025, 465], [1165, 472], [1200, 485], [1590, 450], [1640, 430], [1800, 420], [1850, 440]];
@@ -36138,10 +36173,12 @@ function PainelProximasFerias({
   return /*#__PURE__*/React.createElement("div", {
     className: "fv-wrap"
   }, /*#__PURE__*/React.createElement("style", null, css), /*#__PURE__*/React.createElement("div", {
+    className: "fv-art"
+  }, /*#__PURE__*/React.createElement("div", {
     className: "fv-box"
   }, /*#__PURE__*/React.createElement("div", {
     className: "fv-img fv-cena"
-  }), cena(1190, 160, 475, 155, 'fv-aviao 5s ease-in-out infinite'), cena(620, 430, 185, 92, 'fv-nado 3s ease-in-out infinite'), cena(1100, 395, 150, 135, 'fv-aceno 2.2s ease-in-out infinite'), cena(1705, 355, 185, 165, 'fv-surfe 3.4s ease-in-out infinite'), cena(1955, 150, 215, 165, 'fv-palmeira 4.5s ease-in-out infinite'), cena(125, 395, 65, 52, 'fv-barco 4s ease-in-out infinite'), /*#__PURE__*/React.createElement("div", {
+  }), cena(1955, 150, 215, 165, 'fv-palmeira 4.5s ease-in-out infinite'), cena(125, 395, 65, 52, 'fv-barco 4s ease-in-out infinite'), recorte('705,0 800,0 1005,65 1190,70 1320,0 1450,0 1540,35 1535,110 1670,180 1668,240 1550,245 1505,300 1370,305 1275,245 1190,272 1050,265 1005,195 850,120 720,65', 'fv-aviao 6s ease-in-out infinite'), recorte('432,385 560,390 675,405 695,335 750,315 815,330 840,420 815,465 845,515 610,520 555,470 435,440', 'fv-nado 3.2s ease-in-out infinite'), recorte('945,395 990,375 995,325 1080,295 1165,305 1210,255 1295,250 1285,320 1215,430 1200,510 1025,510 995,465 945,440', 'fv-aceno 2.6s ease-in-out infinite'), recorte('1665,180 1790,175 1815,260 1870,295 1865,420 1800,470 1530,470 1525,405 1590,380 1595,285 1665,255', 'fv-surfe 3.6s ease-in-out infinite'), /*#__PURE__*/React.createElement("div", {
     className: "fv-fx",
     style: {
       ...px(1990, -90, 260, 260),
@@ -36164,16 +36201,15 @@ function PainelProximasFerias({
       background: 'radial-gradient(circle,#fff 15%,transparent 65%)',
       animation: `fv-faisca 2.6s ease-in-out ${i * .4}s infinite both`
     }
-  })), slots.map(([x, w], i) => {
-    const f = visiveis[i];
+  })))), /*#__PURE__*/React.createElement("div", {
+    className: "fv-lista"
+  }, visiveis.map((f, i) => {
     const faltam = f ? Math.round((dia(f.dataInicio) - dia(hojeISO)) / 86400000) : 0;
     return /*#__PURE__*/React.createElement("div", {
-      key: i,
-      className: "fv-card",
-      style: px(x, 513, w, 104)
+      key: f.id,
+      className: "fv-card"
     }, /*#__PURE__*/React.createElement("div", {
       className: "fv-in",
-      key: f ? f.id : 'vazio',
       style: {
         animationDelay: i * .15 + 's'
       }
@@ -36195,7 +36231,7 @@ function PainelProximasFerias({
       className: "fv-linha",
       style: {
         fontWeight: 900,
-        fontSize: '.74cqw',
+        fontSize: '12px',
         color: '#0b2a5b'
       },
       title: f ? f.colab.nome : ''
@@ -36203,14 +36239,14 @@ function PainelProximasFerias({
       className: "fv-linha",
       style: {
         fontWeight: 700,
-        fontSize: '.6cqw',
+        fontSize: '9px',
         color: '#475569'
       }
     }, f ? f.colab.cargo : 'Sem programação'), f && /*#__PURE__*/React.createElement("div", {
       className: "fv-linha",
       style: {
         fontWeight: 900,
-        fontSize: '.65cqw',
+        fontSize: '10px',
         color: '#ea580c'
       }
     }, "📅 ", fmt(f.dataInicio), " a ", fmt(f.dataFim), " – ", faltam, " dia(s)"))));
