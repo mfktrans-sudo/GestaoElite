@@ -5385,6 +5385,98 @@
             );
         }
 
+        // ── Painel animado: próximas férias (avião voando até a praia) ──
+        function PainelProximasFerias({ ferias, colaboradores, hojeISO }) {
+            const dia = iso => new Date(iso + 'T12:00:00');
+            const proximas = (ferias || [])
+                .filter(f => f.dataInicio > hojeISO)
+                .map(f => ({ ...f, colab: colaboradores.find(c => String(c.id) === String(f.colaboradorId)) }))
+                .filter(f => f.colab)
+                .sort((a, b) => a.dataInicio.localeCompare(b.dataInicio));
+            if (proximas.length === 0) return null;
+            const visiveis = proximas.slice(0, 8);
+            const fmt = iso => dia(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+            const css = `
+                .fv-box{position:relative;overflow:hidden;border-radius:18px;margin-bottom:20px;min-height:290px;background:linear-gradient(180deg,#0ea5e9 0%,#7dd3fc 48%,#e0f2fe 72%,#22d3ee 72%,#0891b2 100%);box-shadow:0 8px 28px rgba(14,116,144,.28)}
+                .fv-sun{position:absolute;right:150px;top:22px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle,#fff7ae,#fbbf24);animation:fv-sol 3s ease-in-out infinite}
+                .fv-cloud{position:absolute;width:110px;height:30px;border-radius:30px;background:#fff;opacity:.85;animation:fv-nuvem linear infinite}
+                .fv-cloud:before{content:'';position:absolute;left:22px;top:-18px;width:52px;height:46px;border-radius:50%;background:#fff}
+                .fv-wave{position:absolute;left:-40px;right:-40px;height:12px;background:radial-gradient(ellipse at 50% 100%,transparent 55%,rgba(255,255,255,.55) 58%,transparent 72%) 0 0/44px 12px repeat-x;animation:fv-onda 4s ease-in-out infinite alternate}
+                .fv-sand{position:absolute;right:-70px;bottom:-62px;width:330px;height:130px;border-radius:50%;background:linear-gradient(180deg,#fde68a,#f59e0b)}
+                .fv-beach{position:absolute;right:22px;bottom:30px;font-size:56px;line-height:1;filter:drop-shadow(0 6px 5px rgba(0,0,0,.25))}
+                .fv-plane{position:absolute;top:44px;left:-270px;width:250px;z-index:3;pointer-events:none;animation:fv-voo 14s linear infinite}
+                .fv-plane svg{display:block;width:100%;animation:fv-balanco 2.4s ease-in-out infinite;filter:drop-shadow(0 16px 10px rgba(12,74,110,.3))}
+                .fv-title{position:relative;z-index:2;padding:16px 20px 0;color:#fff;text-shadow:0 2px 0 #075985,0 4px 10px rgba(0,0,0,.25)}
+                .fv-cards{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:12px;padding:78px 190px 22px 20px}
+                .fv-card{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.96);border-radius:40px;padding:6px 18px 6px 6px;box-shadow:0 8px 18px rgba(12,74,110,.28);animation:fv-card 14s ease both infinite}
+                @keyframes fv-voo{0%{left:-270px;transform:translateY(14px)}55%,100%{left:105%;transform:translateY(-22px)}}
+                @keyframes fv-balanco{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+                @keyframes fv-card{0%{opacity:0;transform:translateY(20px) scale(.6)}5%{opacity:1;transform:translateY(-4px) scale(1.05)}8%,86%{opacity:1;transform:none}92%,100%{opacity:0;transform:translateY(8px) scale(.95)}}
+                @keyframes fv-nuvem{from{left:-140px}to{left:105%}}
+                @keyframes fv-onda{to{transform:translateX(36px)}}
+                @keyframes fv-sol{50%{box-shadow:0 0 34px 16px rgba(253,224,71,.6)}}
+                @media (max-width:700px){.fv-cards{padding:110px 14px 90px}}
+                @media (prefers-reduced-motion:reduce){.fv-box *{animation:none!important}.fv-plane{left:55%}}
+            `;
+            return (
+                <div className="fv-box">
+                    <style>{css}</style>
+                    <div className="fv-sun" />
+                    <div className="fv-cloud" style={{ top: '34px', animationDuration: '38s' }} />
+                    <div className="fv-cloud" style={{ top: '96px', animationDuration: '55s', animationDelay: '-25s', opacity: .6 }} />
+                    <div className="fv-wave" style={{ bottom: '48px' }} />
+                    <div className="fv-wave" style={{ bottom: '22px', animationDelay: '-2s' }} />
+                    <div className="fv-sand" />
+                    <div className="fv-beach">🏖️🌴</div>
+                    <div className="fv-plane">
+                        <svg viewBox="0 0 250 120" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="fvCorpo" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#e2e8f0" /><stop offset="1" stopColor="#64748b" />
+                                </linearGradient>
+                                <linearGradient id="fvAsa" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0" stopColor="#fb923c" /><stop offset="1" stopColor="#c2410c" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M2 68 H30 M8 78 H26" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".8" />
+                            <path d="M126 58 L90 22 L106 20 L164 56 Z" fill="#9a3412" />
+                            <path d="M52 58 L32 14 L55 14 L94 56 Z" fill="url(#fvAsa)" />
+                            <path d="M36 62 C44 50 80 48 150 50 C200 50 244 60 244 70 C244 82 206 88 160 88 C100 88 52 80 36 62 Z" fill="url(#fvCorpo)" />
+                            <path d="M58 74 C100 82 180 83 236 75" stroke="#f97316" strokeWidth="4" fill="none" />
+                            <path d="M212 56 C224 58 234 61 239 65 L216 65 Z" fill="#0c4a6e" />
+                            {[94, 110, 126, 142, 158, 174, 190].map(x => <circle key={x} cx={x} cy="63" r="4" fill="#0369a1" stroke="#fff" strokeWidth="1.2" />)}
+                            <path d="M58 64 L34 58 L30 63 L62 72 Z" fill="#c2410c" />
+                            <path d="M118 72 L68 112 L94 114 L170 74 Z" fill="url(#fvAsa)" />
+                            <rect x="112" y="86" width="36" height="16" rx="8" fill="url(#fvCorpo)" />
+                            <ellipse cx="147" cy="94" rx="4" ry="7" fill="#1e293b" />
+                        </svg>
+                    </div>
+                    <div className="fv-title">
+                        <div style={{ fontSize: '26px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.03em' }}>✈️ Próximas Férias</div>
+                        <div style={{ fontSize: '12px', fontWeight: 800 }}>Próximo destino: descanso! · {proximas.length} {proximas.length === 1 ? 'programação' : 'programações'}</div>
+                    </div>
+                    <div className="fv-cards">
+                        {visiveis.map((f, i) => {
+                            const faltam = Math.round((dia(f.dataInicio) - dia(hojeISO)) / 86400000);
+                            return (
+                                <div key={f.id} className="fv-card" style={{ animationDelay: (2 + i * (3 / visiveis.length)) + 's' }}>
+                                    <div style={{ width: '52px', height: '52px', borderRadius: '50%', overflow: 'hidden', border: '3px solid #f97316', background: '#ffedd5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', flexShrink: 0 }}>
+                                        {f.colab.foto ? <img src={f.colab.foto} alt={f.colab.nome} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '🧳'}
+                                    </div>
+                                    <div>
+                                        <div style={{ fontWeight: 900, fontSize: '14px', color: '#0c4a6e' }}>{f.colab.nome}</div>
+                                        <div style={{ fontWeight: 700, fontSize: '10px', color: '#64748b' }}>{f.colab.cargo}</div>
+                                        <div style={{ fontWeight: 900, fontSize: '11px', color: '#c2410c' }}>📅 {fmt(f.dataInicio)} a {fmt(f.dataFim)} · {faltam === 1 ? 'é amanhã!' : 'em ' + faltam + ' dias'}</div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                        {proximas.length > visiveis.length && <div className="fv-card" style={{ padding: '12px 18px', fontWeight: 900, color: '#0c4a6e', animationDelay: '5s' }}>+{proximas.length - visiveis.length}</div>}
+                    </div>
+                </div>
+            );
+        }
+
         function Colaboradores({ colaboradores, setColaboradores, registros, calcularSaldoColaborador, getStatusColaborador, formatarHoras, desligados, setDesligados, afastamentos, cargosConfig, ferias, tiposTreinamento, treinamentosColabs, setTreinamentosColabs }) {
             const [form, setForm] = useState({ nome: '', matricula: '', cargo: 'AUXILIAR ESTOQUE', dataNascimento: '' });
             // Form de cadastro completo (modal)
@@ -5946,6 +6038,8 @@
                         );
                     })()}
 
+                    <PainelProximasFerias ferias={ferias} colaboradores={colaboradores} hojeISO={hojeISOColab} />
+
                     {/* ── Painel de Em Férias Agora ── */}
                     {(() => {
                         if (!ferias || ferias.length === 0) return null;
@@ -5984,7 +6078,7 @@
                             .map(f => ({...f, colab: colaboradores.find(c => String(c.id) === String(f.colaboradorId))}))
                             .filter(f => f.colab && f.dataFim >= hojeISOColab);
 
-                        if (ferAtivos.length === 0 && alertaEntrada.length === 0 && alertaRetorno.length === 0) return null;
+                        if (ferAtivos.length === 0 && alertaRetorno.length === 0) return null;
 
                         return (
                             <div style={{marginBottom:'20px'}}>
@@ -6040,14 +6134,9 @@
                                     </div>
                                 )}
                                 {/* Alertas de entrada/retorno */}
-                                {(alertaEntrada.length > 0 || alertaRetorno.length > 0) && (
+                                {alertaRetorno.length > 0 && (
                                     <div style={{borderRadius:'12px',border:'1.5px solid #fde68a',background:'#fffbeb',padding:'10px 16px',display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}}>
                                         <span style={{fontWeight:'800',fontSize:'12px',color:'#92400e',textTransform:'uppercase',letterSpacing:'.06em'}}>⚠️ Alertas de Férias</span>
-                                        {alertaEntrada.map(f => (
-                                            <span key={f.id} style={{background:'#fef3c7',border:'1px solid #fcd34d',borderRadius:'20px',padding:'3px 10px',fontSize:'11px',fontWeight:'700',color:'#92400e'}}>
-                                                📅 {f.colab.nome} entra em férias em {new Date(f.dataInicio+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
-                                            </span>
-                                        ))}
                                         {alertaRetorno.map(f => (
                                             <span key={f.id} style={{background:'#d1fae5',border:'1px solid #6ee7b7',borderRadius:'20px',padding:'3px 10px',fontSize:'11px',fontWeight:'700',color:'#065f46'}}>
                                                 🔔 {f.colab.nome} retorna {f.dataFim === hojeISOColab ? 'amanhã' : 'em breve'}
@@ -26401,7 +26490,7 @@ table{width:100%;border-collapse:collapse;}th,td{border-bottom:1px solid #e2e8f0
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
     </script>
-    <script type="text/plain" id="appCompiled" data-chave="2719633_1781254498">
+    <script type="text/plain" id="appCompiled" data-chave="2727795_1999761906">
 const {
   useState,
   useEffect,
@@ -35876,6 +35965,236 @@ function Graficos({
     }
   }, "Salve ao menos 1 ciclo para visualizar"))))));
 }
+
+// ── Painel animado: próximas férias (avião voando até a praia) ──
+function PainelProximasFerias({
+  ferias,
+  colaboradores,
+  hojeISO
+}) {
+  const dia = iso => new Date(iso + 'T12:00:00');
+  const proximas = (ferias || []).filter(f => f.dataInicio > hojeISO).map(f => ({
+    ...f,
+    colab: colaboradores.find(c => String(c.id) === String(f.colaboradorId))
+  })).filter(f => f.colab).sort((a, b) => a.dataInicio.localeCompare(b.dataInicio));
+  if (proximas.length === 0) return null;
+  const visiveis = proximas.slice(0, 8);
+  const fmt = iso => dia(iso).toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit'
+  });
+  const css = `
+                .fv-box{position:relative;overflow:hidden;border-radius:18px;margin-bottom:20px;min-height:290px;background:linear-gradient(180deg,#0ea5e9 0%,#7dd3fc 48%,#e0f2fe 72%,#22d3ee 72%,#0891b2 100%);box-shadow:0 8px 28px rgba(14,116,144,.28)}
+                .fv-sun{position:absolute;right:150px;top:22px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle,#fff7ae,#fbbf24);animation:fv-sol 3s ease-in-out infinite}
+                .fv-cloud{position:absolute;width:110px;height:30px;border-radius:30px;background:#fff;opacity:.85;animation:fv-nuvem linear infinite}
+                .fv-cloud:before{content:'';position:absolute;left:22px;top:-18px;width:52px;height:46px;border-radius:50%;background:#fff}
+                .fv-wave{position:absolute;left:-40px;right:-40px;height:12px;background:radial-gradient(ellipse at 50% 100%,transparent 55%,rgba(255,255,255,.55) 58%,transparent 72%) 0 0/44px 12px repeat-x;animation:fv-onda 4s ease-in-out infinite alternate}
+                .fv-sand{position:absolute;right:-70px;bottom:-62px;width:330px;height:130px;border-radius:50%;background:linear-gradient(180deg,#fde68a,#f59e0b)}
+                .fv-beach{position:absolute;right:22px;bottom:30px;font-size:56px;line-height:1;filter:drop-shadow(0 6px 5px rgba(0,0,0,.25))}
+                .fv-plane{position:absolute;top:44px;left:-270px;width:250px;z-index:3;pointer-events:none;animation:fv-voo 14s linear infinite}
+                .fv-plane svg{display:block;width:100%;animation:fv-balanco 2.4s ease-in-out infinite;filter:drop-shadow(0 16px 10px rgba(12,74,110,.3))}
+                .fv-title{position:relative;z-index:2;padding:16px 20px 0;color:#fff;text-shadow:0 2px 0 #075985,0 4px 10px rgba(0,0,0,.25)}
+                .fv-cards{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:12px;padding:78px 190px 22px 20px}
+                .fv-card{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.96);border-radius:40px;padding:6px 18px 6px 6px;box-shadow:0 8px 18px rgba(12,74,110,.28);animation:fv-card 14s ease both infinite}
+                @keyframes fv-voo{0%{left:-270px;transform:translateY(14px)}55%,100%{left:105%;transform:translateY(-22px)}}
+                @keyframes fv-balanco{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+                @keyframes fv-card{0%{opacity:0;transform:translateY(20px) scale(.6)}5%{opacity:1;transform:translateY(-4px) scale(1.05)}8%,86%{opacity:1;transform:none}92%,100%{opacity:0;transform:translateY(8px) scale(.95)}}
+                @keyframes fv-nuvem{from{left:-140px}to{left:105%}}
+                @keyframes fv-onda{to{transform:translateX(36px)}}
+                @keyframes fv-sol{50%{box-shadow:0 0 34px 16px rgba(253,224,71,.6)}}
+                @media (max-width:700px){.fv-cards{padding:110px 14px 90px}}
+                @media (prefers-reduced-motion:reduce){.fv-box *{animation:none!important}.fv-plane{left:55%}}
+            `;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "fv-box"
+  }, /*#__PURE__*/React.createElement("style", null, css), /*#__PURE__*/React.createElement("div", {
+    className: "fv-sun"
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "fv-cloud",
+    style: {
+      top: '34px',
+      animationDuration: '38s'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "fv-cloud",
+    style: {
+      top: '96px',
+      animationDuration: '55s',
+      animationDelay: '-25s',
+      opacity: .6
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "fv-wave",
+    style: {
+      bottom: '48px'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "fv-wave",
+    style: {
+      bottom: '22px',
+      animationDelay: '-2s'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "fv-sand"
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "fv-beach"
+  }, "🏖️🌴"), /*#__PURE__*/React.createElement("div", {
+    className: "fv-plane"
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 250 120",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("linearGradient", {
+    id: "fvCorpo",
+    x1: "0",
+    y1: "0",
+    x2: "0",
+    y2: "1"
+  }, /*#__PURE__*/React.createElement("stop", {
+    offset: "0",
+    stopColor: "#ffffff"
+  }), /*#__PURE__*/React.createElement("stop", {
+    offset: ".55",
+    stopColor: "#e2e8f0"
+  }), /*#__PURE__*/React.createElement("stop", {
+    offset: "1",
+    stopColor: "#64748b"
+  })), /*#__PURE__*/React.createElement("linearGradient", {
+    id: "fvAsa",
+    x1: "0",
+    y1: "0",
+    x2: "1",
+    y2: "1"
+  }, /*#__PURE__*/React.createElement("stop", {
+    offset: "0",
+    stopColor: "#fb923c"
+  }), /*#__PURE__*/React.createElement("stop", {
+    offset: "1",
+    stopColor: "#c2410c"
+  }))), /*#__PURE__*/React.createElement("path", {
+    d: "M2 68 H30 M8 78 H26",
+    stroke: "#fff",
+    strokeWidth: "3",
+    strokeLinecap: "round",
+    opacity: ".8"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M126 58 L90 22 L106 20 L164 56 Z",
+    fill: "#9a3412"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M52 58 L32 14 L55 14 L94 56 Z",
+    fill: "url(#fvAsa)"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M36 62 C44 50 80 48 150 50 C200 50 244 60 244 70 C244 82 206 88 160 88 C100 88 52 80 36 62 Z",
+    fill: "url(#fvCorpo)"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M58 74 C100 82 180 83 236 75",
+    stroke: "#f97316",
+    strokeWidth: "4",
+    fill: "none"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M212 56 C224 58 234 61 239 65 L216 65 Z",
+    fill: "#0c4a6e"
+  }), [94, 110, 126, 142, 158, 174, 190].map(x => /*#__PURE__*/React.createElement("circle", {
+    key: x,
+    cx: x,
+    cy: "63",
+    r: "4",
+    fill: "#0369a1",
+    stroke: "#fff",
+    strokeWidth: "1.2"
+  })), /*#__PURE__*/React.createElement("path", {
+    d: "M58 64 L34 58 L30 63 L62 72 Z",
+    fill: "#c2410c"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M118 72 L68 112 L94 114 L170 74 Z",
+    fill: "url(#fvAsa)"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "112",
+    y: "86",
+    width: "36",
+    height: "16",
+    rx: "8",
+    fill: "url(#fvCorpo)"
+  }), /*#__PURE__*/React.createElement("ellipse", {
+    cx: "147",
+    cy: "94",
+    rx: "4",
+    ry: "7",
+    fill: "#1e293b"
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "fv-title"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '26px',
+      fontWeight: 900,
+      textTransform: 'uppercase',
+      letterSpacing: '.03em'
+    }
+  }, "✈️ Próximas Férias"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: '12px',
+      fontWeight: 800
+    }
+  }, "Próximo destino: descanso! · ", proximas.length, " ", proximas.length === 1 ? 'programação' : 'programações')), /*#__PURE__*/React.createElement("div", {
+    className: "fv-cards"
+  }, visiveis.map((f, i) => {
+    const faltam = Math.round((dia(f.dataInicio) - dia(hojeISO)) / 86400000);
+    return /*#__PURE__*/React.createElement("div", {
+      key: f.id,
+      className: "fv-card",
+      style: {
+        animationDelay: 2 + i * (3 / visiveis.length) + 's'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: '52px',
+        height: '52px',
+        borderRadius: '50%',
+        overflow: 'hidden',
+        border: '3px solid #f97316',
+        background: '#ffedd5',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: '24px',
+        flexShrink: 0
+      }
+    }, f.colab.foto ? /*#__PURE__*/React.createElement("img", {
+      src: f.colab.foto,
+      alt: f.colab.nome,
+      style: {
+        width: '100%',
+        height: '100%',
+        objectFit: 'cover'
+      }
+    }) : '🧳'), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontWeight: 900,
+        fontSize: '14px',
+        color: '#0c4a6e'
+      }
+    }, f.colab.nome), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontWeight: 700,
+        fontSize: '10px',
+        color: '#64748b'
+      }
+    }, f.colab.cargo), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontWeight: 900,
+        fontSize: '11px',
+        color: '#c2410c'
+      }
+    }, "📅 ", fmt(f.dataInicio), " a ", fmt(f.dataFim), " · ", faltam === 1 ? 'é amanhã!' : 'em ' + faltam + ' dias')));
+  }), proximas.length > visiveis.length && /*#__PURE__*/React.createElement("div", {
+    className: "fv-card",
+    style: {
+      padding: '12px 18px',
+      fontWeight: 900,
+      color: '#0c4a6e',
+      animationDelay: '5s'
+    }
+  }, "+", proximas.length - visiveis.length)));
+}
 function Colaboradores({
   colaboradores,
   setColaboradores,
@@ -36974,7 +37293,11 @@ function Colaboradores({
         }
       }, dia))));
     }))));
-  })(), (() => {
+  })(), /*#__PURE__*/React.createElement(PainelProximasFerias, {
+    ferias: ferias,
+    colaboradores: colaboradores,
+    hojeISO: hojeISOColab
+  }), (() => {
     if (!ferias || ferias.length === 0) return null;
     const hoje7 = new Date(hojeISOColab + 'T12:00:00');
     const em7dias = new Date(hoje7);
@@ -37027,7 +37350,7 @@ function Colaboradores({
       ...f,
       colab: colaboradores.find(c => String(c.id) === String(f.colaboradorId))
     })).filter(f => f.colab && f.dataFim >= hojeISOColab);
-    if (ferAtivos.length === 0 && alertaEntrada.length === 0 && alertaRetorno.length === 0) return null;
+    if (ferAtivos.length === 0 && alertaRetorno.length === 0) return null;
     return /*#__PURE__*/React.createElement("div", {
       style: {
         marginBottom: '20px'
@@ -37237,7 +37560,7 @@ function Colaboradores({
         fontWeight: '900',
         color: '#059669'
       }
-    }, f.retornoFmt))))))), (alertaEntrada.length > 0 || alertaRetorno.length > 0) && /*#__PURE__*/React.createElement("div", {
+    }, f.retornoFmt))))))), alertaRetorno.length > 0 && /*#__PURE__*/React.createElement("div", {
       style: {
         borderRadius: '12px',
         border: '1.5px solid #fde68a',
@@ -37256,21 +37579,7 @@ function Colaboradores({
         textTransform: 'uppercase',
         letterSpacing: '.06em'
       }
-    }, "⚠️ Alertas de Férias"), alertaEntrada.map(f => /*#__PURE__*/React.createElement("span", {
-      key: f.id,
-      style: {
-        background: '#fef3c7',
-        border: '1px solid #fcd34d',
-        borderRadius: '20px',
-        padding: '3px 10px',
-        fontSize: '11px',
-        fontWeight: '700',
-        color: '#92400e'
-      }
-    }, "📅 ", f.colab.nome, " entra em férias em ", new Date(f.dataInicio + 'T12:00:00').toLocaleDateString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit'
-    }))), alertaRetorno.map(f => /*#__PURE__*/React.createElement("span", {
+    }, "⚠️ Alertas de Férias"), alertaRetorno.map(f => /*#__PURE__*/React.createElement("span", {
       key: f.id,
       style: {
         background: '#d1fae5',
